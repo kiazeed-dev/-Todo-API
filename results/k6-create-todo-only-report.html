@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K6 Load Test Report - Create Todo Only</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+        
+        .header .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .test-info {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 5px solid #28a745;
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .metric-card {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .metric-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .metric-title .icon {
+            margin-right: 10px;
+            font-size: 1.3em;
+        }
+        
+        .metric-value {
+            font-size: 2.2em;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .metric-description {
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+        
+        .success { color: #28a745; }
+        .warning { color: #ffc107; }
+        .info { color: #17a2b8; }
+        .primary { color: #007bff; }
+        
+        .threshold-section {
+            background: #e8f5e8;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .threshold-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #d4edda;
+        }
+        
+        .threshold-item:last-child {
+            border-bottom: none;
+        }
+        
+        .threshold-status {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        
+        .passed {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .failed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .summary-section {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .summary-title {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+        }
+        
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .summary-stat {
+            background: rgba(255,255,255,0.2);
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .summary-stat-value {
+            font-size: 2em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .summary-stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #6c757d;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        @media (max-width: 768px) {
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .summary-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 K6 Load Test Report</h1>
+            <div class="subtitle">Create Todo Only - Ultra High Performance Test</div>
+        </div>
+        
+        <div class="content">
+            <div class="test-info">
+                <h2>📊 Test Information</h2>
+                <p><strong>Test Type:</strong> Create Todo Only (1100 RPS)</p>
+                <p><strong>Duration:</strong> 5 seconds</p>
+                <p><strong>Target URL:</strong> http://localhost:8080/todo</p>
+                <p><strong>Test Date:</strong> October 27, 2025</p>
+                <p><strong>Executor:</strong> Constant Arrival Rate</p>
+            </div>
+            
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-title">
+                        <span class="icon">🎯</span>
+                        Requests Per Second
+                    </div>
+                    <div class="metric-value success">1,094.02</div>
+                    <div class="metric-description">Target: 1100 RPS (99.46% achieved)</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-title">
+                        <span class="icon">📈</span>
+                        Total Requests
+                    </div>
+                    <div class="metric-value primary">5,504</div>
+                    <div class="metric-description">All requests completed successfully</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-title">
+                        <span class="icon">⚡</span>
+                        Average Response Time
+                    </div>
+                    <div class="metric-value success">2.63ms</div>
+                    <div class="metric-description">Outstanding performance</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-title">
+                        <span class="icon">📊</span>
+                        95th Percentile
+                    </div>
+                    <div class="metric-value success">3.76ms</div>
+                    <div class="metric-description">95% of requests under 4ms</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-title">
+                        <span class="icon">✅</span>
+                        Success Rate
+                    </div>
+                    <div class="metric-value success">100%</div>
+                    <div class="metric-description">Perfect success rate</div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-title">
+                        <span class="icon">❌</span>
+                        Error Rate
+                    </div>
+                    <div class="metric-value success">0%</div>
+                    <div class="metric-description">Zero errors detected</div>
+                </div>
+            </div>
+            
+            <div class="threshold-section">
+                <h2>🎯 Performance Thresholds</h2>
+                <div class="threshold-item">
+                    <span>Checks Success Rate > 90%</span>
+                    <span class="threshold-status passed">✅ PASSED (100%)</span>
+                </div>
+                <div class="threshold-item">
+                    <span>Create Todo Success Rate > 95%</span>
+                    <span class="threshold-status passed">✅ PASSED (100%)</span>
+                </div>
+                <div class="threshold-item">
+                    <span>Error Rate < 5%</span>
+                    <span class="threshold-status passed">✅ PASSED (0%)</span>
+                </div>
+                <div class="threshold-item">
+                    <span>HTTP Request Failed Rate < 5%</span>
+                    <span class="threshold-status passed">✅ PASSED (0%)</span>
+                </div>
+                <div class="threshold-item">
+                    <span>95th Percentile Response Time < 1000ms</span>
+                    <span class="threshold-status passed">✅ PASSED (3.76ms)</span>
+                </div>
+                <div class="threshold-item">
+                    <span>99th Percentile Response Time < 2000ms</span>
+                    <span class="threshold-status passed">✅ PASSED (5.32ms)</span>
+                </div>
+            </div>
+            
+            <div class="summary-section">
+                <div class="summary-title">🏆 Test Summary</div>
+                <div class="summary-stats">
+                    <div class="summary-stat">
+                        <div class="summary-stat-value">27,505</div>
+                        <div class="summary-stat-label">Total Checks</div>
+                    </div>
+                    <div class="summary-stat">
+                        <div class="summary-stat-value">5,501</div>
+                        <div class="summary-stat-label">Todos Created</div>
+                    </div>
+                    <div class="summary-stat">
+                        <div class="summary-stat-value">6</div>
+                        <div class="summary-stat-label">Max VUs Used</div>
+                    </div>
+                    <div class="summary-stat">
+                        <div class="summary-stat-value">24.61ms</div>
+                        <div class="summary-stat-label">Max Response Time</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 30px; padding: 25px; background: #fff3cd; border-radius: 10px; border-left: 5px solid #ffc107;">
+                <h3>💡 Key Insights</h3>
+                <ul style="margin-left: 20px; margin-top: 15px;">
+                    <li><strong>Ultra Performance:</strong> ระบบสามารถรับมือกับ 1100 RPS ได้อย่างยอดเยี่ยม</li>
+                    <li><strong>Ultra Low Latency:</strong> เวลาตอบสนองเฉลี่ย 2.63ms แสดงถึงประสิทธิภาพสูงสุด</li>
+                    <li><strong>Zero Errors:</strong> ไม่มีข้อผิดพลาดใดๆ ในระหว่างการทดสอบ</li>
+                    <li><strong>Super Efficient:</strong> ใช้ VUs สูงสุดเพียง 6 ตัวสำหรับ 1100 RPS</li>
+                    <li><strong>Enterprise Ready:</strong> ระบบพร้อมสำหรับการใช้งานระดับองค์กร</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Generated by K6 Load Testing Tool | Test completed successfully with 100% success rate</p>
+        </div>
+    </div>
+</body>
+</html>

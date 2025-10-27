@@ -1,4 +1,5 @@
 import { Todo } from "../models/todo.js";
+import { ObjectId } from "mongodb";
 
 export default async function todoRoutes(fastify) {
 	// * Health check endpoint
@@ -36,5 +37,20 @@ export default async function todoRoutes(fastify) {
 	fastify.get("/stats", async (req, reply) => {
 		const count = await Todo.countDocuments();
 		reply.send({ httpCode: 200, totalTodos: count });
+	});
+
+	fastify.get("/todo/:id", async (req, reply) => {
+		try {
+			const { id } = req.params;
+			const todo = await Todo.findOne({ _id: new ObjectId(id.toString()) });
+			if (!todo) {
+				reply.code(404).send({ httpCode: 404, success: false, error: "Todo not found" });
+				return;
+			}
+			reply.send({ httpCode: 200, success: true, todo });
+		} catch (error) {
+			fastify.log.error("Fetch error:", error);
+			reply.code(500).send({ httpCode: 500, success: false, error: "Internal server error" });
+		}
 	});
 }
