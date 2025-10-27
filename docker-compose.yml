@@ -1,0 +1,211 @@
+# * services 4 api server และ 1 nginx server
+services:
+  mongo:
+    image: mongo:latest
+    restart: always
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=password123
+      - MONGO_INITDB_DATABASE=todoapp
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2048M
+        reservations:
+          cpus: "1.0"
+          memory: 1024M
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - todo-network
+
+  api1:
+    build: .
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - MONGO_URI=mongodb://admin:password123@mongo:27017/todoapp?authSource=admin
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "scripts/health-check.js"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0" # เพิ่มจาก 0.5
+          memory: 1024M # เพิ่มจาก 512M
+        reservations:
+          cpus: "0.5" # เพิ่มจาก 0.25
+          memory: 512M # เพิ่มจาก 256M
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+    networks:
+      - todo-network
+
+  api2:
+    build: .
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - MONGO_URI=mongodb://admin:password123@mongo:27017/todoapp?authSource=admin
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "scripts/health-check.js"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0" # เพิ่มจาก 0.5
+          memory: 1024M # เพิ่มจาก 512M
+        reservations:
+          cpus: "0.5" # เพิ่มจาก 0.25
+          memory: 512M # เพิ่มจาก 256M
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+    networks:
+      - todo-network
+
+  api3:
+    build: .
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - MONGO_URI=mongodb://admin:password123@mongo:27017/todoapp?authSource=admin
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "scripts/health-check.js"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0" # เพิ่มจาก 0.5
+          memory: 1024M # เพิ่มจาก 512M
+        reservations:
+          cpus: "0.5" # เพิ่มจาก 0.25
+          memory: 512M # เพิ่มจาก 256M
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+    networks:
+      - todo-network
+
+  api4:
+    build: .
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - MONGO_URI=mongodb://admin:password123@mongo:27017/todoapp?authSource=admin
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "scripts/health-check.js"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0" # เพิ่มจาก 0.5
+          memory: 1024M # เพิ่มจาก 512M
+        reservations:
+          cpus: "0.5" # เพิ่มจาก 0.25
+          memory: 512M # เพิ่มจาก 256M
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+    networks:
+      - todo-network
+
+  nginx:
+    image: nginx:alpine
+    container_name: nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - api1
+      - api2
+      - api3
+      - api4
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "wget",
+          "--no-verbose",
+          "--tries=1",
+          "--spider",
+          "http://localhost/health",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+        reservations:
+          cpus: "0.5"
+          memory: 256M
+    security_opt:
+      # * no-new-privileges:true เป็น security setting ที่ป้องกันไม่ให้ process ภายใน container เพิ่มสิทธิ์ (privileges) ให้ตัวเองได้
+      - no-new-privileges:true
+    # * ป้องกัน file modification
+    read_only: true
+    # * Writable directories
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+    networks:
+      - todo-network
+
+volumes:
+  mongo_data:
+
+networks:
+  todo-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16

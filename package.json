@@ -1,0 +1,21 @@
+{
+	"name": "fastify-todo",
+	"version": "1.0.0",
+	"type": "module",
+	"main": "src/server.js",
+	"scripts": {
+		"start": "node src/server.js",
+		"dev": "nodemon src/server.js",
+		"load-test": "node scripts/load-test.js",
+		"test:todo": "node scripts/test-todo-endpoint.js",
+		"test:todo:1000rps": "node scripts/test-todo-endpoint.js --rps 1000 --duration 5000"
+	},
+	"keywords": [],
+	"author": "",
+	"license": "ISC",
+	"description": "",
+	"dependencies": {
+		"fastify": "^5.6.1",
+		"mongoose": "^8.19.2"
+	}
+}
